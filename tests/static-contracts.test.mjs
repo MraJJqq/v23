@@ -18,7 +18,7 @@ test("V14 timeframe switching has no fade animation or 1.5-second delay",async()
  assert.doesNotMatch(branch,/is-symbol-transitioning|1500|setTimeout/);
  assert.match(runtime,/app\.classList\.add\("is-symbol-transitioning"\)/);
 });
-test("six periods are selectable; 2H is derived and D is native",async()=>{
+test("seven periods are selectable; 2H is derived and D is native",async()=>{
  const runtime=await read("modules/v14-runtime.js"),wheel=await read("modules/timeframe-switch/index.html"),logo=await read("modules/logo/logo.js");
  assert.match(runtime,/TIMEFRAMES=\["15m","30m","1H","2H","4H","8H","D"\]/);
  assert.match(wheel,/RAW=\['15m','30m','1H','2H','4H','8H','D'\]/);
