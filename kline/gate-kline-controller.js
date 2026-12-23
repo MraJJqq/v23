@@ -215,7 +215,7 @@ export function createGateKlineController({view,instruments,isHidden=()=>false,o
   return tf==="2H"?aggregateGateTwoHourCandles(rows):rows;
  }
  async function fetchHistory(contract,tf,start,end){
-  const sourceTf=tf==="2H"?"1H":tf,from=Math.floor(align(start,tf)/1000),to=Math.floor(align(end,tf)/1000);
+  const sourceTf=tf==="2H"?"1H":tf,from=Math.floor(align(start,sourceTf)/1000),to=Math.floor(align(end,sourceTf)/1000);
   if(to<=from)return [];
   const rows=(await request("/api/v4/futures/usdt/candlesticks",{contract,interval:WS_INTERVALS[sourceTf],from,to})).map(normalize).filter(Boolean).sort((a,b)=>a.t-b.t);
   return tf==="2H"?aggregateGateTwoHourCandles(rows):rows;
