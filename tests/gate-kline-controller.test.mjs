@@ -17,11 +17,11 @@ test("2H aggregation uses UTC+8 even-hour boundaries and exact OHLCV sums",()=>{
  assert.deepEqual(combined,[{t:start,o:100,h:130,l:90,c:120,v:9,q:900}]);
  assert.equal(combined[0].t%7200,0);
 });
-test("2H never fabricates a missing half; first-half provisional bar only while first hour is live",()=>{
+test("2H is emitted only when both 1H halves exist",()=>{
  const start=Date.UTC(2026,11,23,0,0,0)/1000,first={t:start,o:100,h:110,l:95,c:105,v:2,q:200},second={t:start+3600,o:105,h:112,l:99,c:108,v:3,q:300};
- assert.equal(aggregateGateTwoHourCandles([first],(start+1800)*1000).length,1);
- assert.equal(aggregateGateTwoHourCandles([first],(start+5400)*1000).length,0);
- assert.equal(aggregateGateTwoHourCandles([second],(start+5400)*1000).length,0);
+ assert.equal(aggregateGateTwoHourCandles([first]).length,0);
+ assert.equal(aggregateGateTwoHourCandles([second]).length,0);
+ assert.equal(aggregateGateTwoHourCandles([first,second]).length,1);
 });
 test("Gate 8H gap detection uses native 28800-second intervals",()=>{
  const rows=[{t:0,o:1,h:1,l:1,c:1,v:1},{t:57600,o:1,h:1,l:1,c:1,v:1}];

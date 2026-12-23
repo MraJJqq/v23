@@ -13,7 +13,7 @@ The following established implementations remain active: K-line view and viewpor
 - Native WebSocket intervals: `30m`, `1h`, `4h`, `8h`.
 - `2H` is synthesized from two consecutive Gate `1h` candles, aligned to UTC+8 even hours (equivalent to epoch 7200-second boundaries).
 - 2H Open/High/Low/Close/Volume/turnover: first open, max high, min low, second close, and sum of both volumes/turnovers.
-- A 2H bar is emitted only when both 1H halves exist, except a provisional first-half-only bar while that first 1H candle is still forming. A missing first or second half is never fabricated.
+- A 2H bar is emitted only when both 1H halves exist. A missing first or second half is never fabricated; the second 1H candle drives the live 2H updates.
 - 2H history/backfill reads 1H REST candles and aggregates them; 2H realtime updates are derived from 1H WebSocket pushes. 2H EMA is computed independently from closed 2H bars.
 - Contract mapping: the V23 catalog symbols map to Gate `*_USDT` contract identifiers.
 - Futures candle history uses Gate's object response fields `t/o/h/l/c/v/sum`; WebSocket candles use the same OHLCV fields.

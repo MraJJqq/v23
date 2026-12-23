@@ -213,13 +213,13 @@ export function createGateKlineController({view,instruments,isHidden=()=>false,o
  }
  async function fetchLatest(contract,tf){
   const sourceTf=tf==="2H"?"1H":tf,rows=(await request("/api/v4/futures/usdt/candlesticks",{contract,interval:WS_INTERVALS[sourceTf],limit:PAGE},undefined,"latest")).map(normalize).filter(Boolean).sort((a,b)=>a.t-b.t);
-  return tf==="2H"?aggregateGateTwoHourCandles(rows,Date.now()+serverOffset):rows;
+  return tf==="2H"?aggregateGateTwoHourCandles(rows):rows;
  }
  async function fetchHistory(contract,tf,start,end){
   const sourceTf=tf==="2H"?"1H":tf,from=Math.floor(align(start,tf)/1000),to=Math.floor(align(end,tf)/1000);
   if(to<=from)return [];
   const rows=(await request("/api/v4/futures/usdt/candlesticks",{contract,interval:WS_INTERVALS[sourceTf],from,to})).map(normalize).filter(Boolean).sort((a,b)=>a.t-b.t);
-  return tf==="2H"?aggregateGateTwoHourCandles(rows,Date.now()+serverOffset):rows;
+  return tf==="2H"?aggregateGateTwoHourCandles(rows):rows;
  }
  async function probeHistoryBoundary(contract,tf,key,oldest,meta){
   const step=TF[tf],span=100*step,firstFrom=Math.max(0,oldest-span),firstTo=oldest-1;
@@ -365,7 +365,7 @@ export function createGateKlineController({view,instruments,isHidden=()=>false,o
    let sourceRows=derivedOneHourCache.get(contract);
    if(!sourceRows)sourceRows=await readSeries(seriesKey(contract,"1H"));
    sourceRows=merge(sourceRows,rows).slice(-8);derivedOneHourCache.set(contract,sourceRows);
-   const derived=aggregateGateTwoHourCandles(sourceRows,Date.now()+serverOffset);
+   const derived=aggregateGateTwoHourCandles(sourceRows);
    if(derived.length)void ingestRealtime(contract,"2H",derived,{...streamMeta,derivedFrom:"1H"}).catch(error=>emit("two-hour-aggregation-failed",{symbol:instrument.symbol,timeframe:"2H",error:String(error)}));
   }
   const sourceTime=Number(streamMeta.pushTime)||Date.now()+serverOffset;
