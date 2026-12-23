@@ -22,7 +22,7 @@ test("seven periods are selectable; 2H is derived and D is native",async()=>{
  const runtime=await read("modules/v14-runtime.js"),wheel=await read("modules/timeframe-switch/index.html"),logo=await read("modules/logo/logo.js");
  assert.match(runtime,/TIMEFRAMES=\["15m","30m","1H","2H","4H","8H","D"\]/);
  assert.match(wheel,/RAW=\['15m','30m','1H','2H','4H','8H','D'\]/);
- assert.match(logo,/"2H":7200000/);assert.match(logo,/"D":86400000/);
+ assert.match(logo,/"15m":900000/);assert.match(logo,/"2H":7200000/);assert.match(logo,/"D":86400000/);
  assert.doesNotMatch(runtime,/TIMEFRAMES=\[[^\]]*15m/);
  assert.doesNotMatch(wheel,/RAW=\[[^\]]*15m/);
  assert.match(wheel,/RAW=\[[^\]]*'D'/);assert.match(wheel,/height:calc\(var\(--ch\)\*8\.96\)/);assert.match(wheel,/line-height:1\.2;padding:0 \.08em;overflow:visible/);
