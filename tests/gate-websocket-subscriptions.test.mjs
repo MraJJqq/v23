@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {buildGateSubscriptionPlan} from "../kline/gate-websocket-subscriptions.js";
 
-test("subscribes every instrument to five native Gate feeds; 2H is derived from 1H",()=>{
+test("subscribes every instrument to six native Gate feeds; 2H is derived from 1H",()=>{
  const instruments=Array.from({length:11},(_,index)=>({symbol:"S"+index,gateContract:"S"+index+"_USDT"}));
  const plan=buildGateSubscriptionPlan(instruments);
  assert.equal(plan.length,66);
@@ -11,7 +11,7 @@ test("subscribes every instrument to five native Gate feeds; 2H is derived from 
  assert.deepEqual([...new Set(plan.map(item=>item.timeframe))],["15m","30m","1H","4H","8H","D"]);
  assert.deepEqual(plan.slice(0,6).map(item=>item.interval),["15m","30m","1h","4h","8h","1d"]);
  assert.ok(plan.some(item=>item.timeframe==="1H"));
- assert.ok(!plan.some(item=>item.timeframe==="2H"||item.interval==="2h"||item.timeframe==="15m"));
+ assert.ok(plan.some(item=>item.timeframe==="15m"&&item.interval==="15m"));\n assert.ok(!plan.some(item=>item.timeframe==="2H"||item.interval==="2h"));
 });
 
 test("derives contract names from USDT symbols and deduplicates identical contracts",()=>{
