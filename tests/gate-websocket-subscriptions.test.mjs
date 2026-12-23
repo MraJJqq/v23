@@ -7,7 +7,7 @@ test("subscribes every instrument to four native Gate feeds; 2H is derived from 
  const plan=buildGateSubscriptionPlan(instruments);
  assert.equal(plan.length,44);
  assert.equal(plan[0].contract,"S0_USDT");
- assert.equal(new Set(plan.map(item=>item.key)).size,55);
+ assert.equal(new Set(plan.map(item=>item.key)).size,44);
  assert.deepEqual([...new Set(plan.map(item=>item.timeframe))],["30m","1H","4H","8H"]);
  assert.deepEqual(plan.slice(0,4).map(item=>item.interval),["30m","1h","4h","8h"]);
  assert.ok(plan.some(item=>item.timeframe==="1H"));
