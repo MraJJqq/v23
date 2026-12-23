@@ -86,3 +86,8 @@ test("V14 WebSocket resync is latest-only and delegates detected gaps to persist
  assert.match(match[1],/latest-resync-repair-needed/);
  assert.match(runtime,/backfill\.requestRepair\(state\.symbol,state\.timeframe\)/);
 });
+test("V23 series coordination uses an isolated V23 lock namespace",async()=>{
+ const source=await read("kline/series-coordinator.js");
+ assert.match(source,/vegas-v23-kline:/);
+ assert.doesNotMatch(source,/vegas-v14-kline:/);
+});
