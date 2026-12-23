@@ -20,12 +20,14 @@ test("V14 timeframe switching has no fade animation or 1.5-second delay",async()
 });
 test("six periods are selectable; 2H is derived and D is native",async()=>{
  const runtime=await read("modules/v14-runtime.js"),wheel=await read("modules/timeframe-switch/index.html"),logo=await read("modules/logo/logo.js");
- assert.match(runtime,/TIMEFRAMES=\["30m","1H","2H","4H","8H"\]/);
- assert.match(wheel,/RAW=\['30m','1H','2H','4H','8H'\]/);
+ assert.match(runtime,/TIMEFRAMES=\["30m","1H","2H","4H","8H","D"\]/);
+ assert.match(wheel,/RAW=\['30m','1H','2H','4H','8H','D'\]/);
  assert.match(logo,/"2H":7200000/);assert.match(logo,/"D":86400000/);
  assert.doesNotMatch(runtime,/TIMEFRAMES=\[[^\]]*15m/);
  assert.doesNotMatch(wheel,/RAW=\[[^\]]*15m/);
  assert.match(wheel,/RAW=\[[^\]]*'D'/);
+ const controller=await read("kline/gate-kline-controller.js"),ws=await read("kline/gate-websocket-subscriptions.js");
+ assert.match(controller,/"D":86400/);assert.match(controller,/"D":"1d"/);assert.match(ws,/\["1d","D"\]/);
 });
 test("rolling cards preserve V14 paused-by-default behavior and all eleven instruments",async()=>{
  const cards=await read("cards/rolling-cards.js"),catalog=await read("modules/shared/instrument-catalog.js");
