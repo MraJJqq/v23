@@ -3,7 +3,7 @@
  * Release metadata is always fetched from the network. App data and UI state
  * are not touched by this updater.
  */
-const BUILD_RELEASE = "v23-replica-20261223-02";
+const BUILD_RELEASE = "v23-2h-no-15m-20261223-01";
 const BASE_URL = new URL("./", import.meta.url);
 const RELOAD_KEY = "vegas-v23-update-reload:";
 let checking = false;

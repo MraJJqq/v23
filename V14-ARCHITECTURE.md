@@ -2,7 +2,7 @@
 
 ## Template contract
 
-V23 is an independent Gate-based application. It retains proven presentation and interaction implementations while using Gate REST/WebSocket market data and native timeframes (15m, 30m, 1H, 4H, 8H).
+V23 is an independent Gate-based application. It retains proven presentation and interaction implementations while using Gate REST/WebSocket market data. Selectable periods are 30m, 1H, 2H, 4H and 8H; 2H is derived from the 1H source.
 
 The following established implementations remain active: K-line view and viewport, EMA engine and overlay, drawing tools, logo module, rolling cards, timeframe wheel, lifecycle handling, symbol rotation, transition timing, pause behavior, cache-first rendering and background EMA preparation.
 
@@ -10,7 +10,11 @@ The following established implementations remain active: K-line view and viewpor
 
 - REST base: `https://api.gateio.ws/api/v4/futures/usdt`
 - WebSocket: `wss://fx-ws.gateio.ws/v4/ws/usdt`
-- Native intervals: `15m`, `30m`, `1h`, `4h`, `8h`.
+- Native WebSocket intervals: `30m`, `1h`, `4h`, `8h`.
+- `2H` is synthesized from two consecutive Gate `1h` candles, aligned to UTC+8 even hours (equivalent to epoch 7200-second boundaries).
+- 2H Open/High/Low/Close/Volume/turnover: first open, max high, min low, second close, and sum of both volumes/turnovers.
+- A 2H bar is emitted only when both 1H halves exist, except a provisional first-half-only bar while that first 1H candle is still forming. A missing first or second half is never fabricated.
+- 2H history/backfill reads 1H REST candles and aggregates them; 2H realtime updates are derived from 1H WebSocket pushes. 2H EMA is computed independently from closed 2H bars.
 - Contract mapping: the V23 catalog symbols map to Gate `*_USDT` contract identifiers.
 - Futures candle history uses Gate's object response fields `t/o/h/l/c/v/sum`; WebSocket candles use the same OHLCV fields.
 - Historical requests use `from/to` Unix seconds without `limit`; request windows are bounded below Gate's 2,000-candle maximum.
