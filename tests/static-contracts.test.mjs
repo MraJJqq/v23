@@ -23,8 +23,6 @@ test("seven periods are selectable; 2H is derived and D is native",async()=>{
  assert.match(runtime,/TIMEFRAMES=\["15m","30m","1H","2H","4H","8H","D"\]/);
  assert.match(wheel,/RAW=\['15m','30m','1H','2H','4H','8H','D'\]/);
  assert.match(logo,/"15m":900000/);assert.match(logo,/"2H":7200000/);assert.match(logo,/"D":86400000/);
- assert.doesNotMatch(runtime,/TIMEFRAMES=\[[^\]]*15m/);
- assert.doesNotMatch(wheel,/RAW=\[[^\]]*15m/);
  assert.match(wheel,/RAW=\[[^\]]*'D'/);assert.match(wheel,/height:calc\(var\(--ch\)\*8\.96\)/);assert.match(wheel,/line-height:1\.2;padding:0 \.08em;overflow:visible/);
  const controller=await read("kline/gate-kline-controller.js"),ws=await read("kline/gate-websocket-subscriptions.js");
  assert.match(controller,/"15m":900/);assert.match(controller,/"15m":"15m"/);assert.match(ws,/\["15m","15m"\]/);assert.match(controller,/"D":86400/);assert.match(controller,/"D":"1d"/);assert.match(ws,/\["1d","D"\]/);
