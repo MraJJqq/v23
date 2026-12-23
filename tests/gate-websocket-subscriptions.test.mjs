@@ -2,14 +2,14 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {buildGateSubscriptionPlan} from "../kline/gate-websocket-subscriptions.js";
 
-test("subscribes every instrument to four native Gate feeds; 2H is derived from 1H",()=>{
+test("subscribes every instrument to five native Gate feeds; 2H is derived from 1H",()=>{
  const instruments=Array.from({length:11},(_,index)=>({symbol:"S"+index,gateContract:"S"+index+"_USDT"}));
  const plan=buildGateSubscriptionPlan(instruments);
  assert.equal(plan.length,55);
  assert.equal(plan[0].contract,"S0_USDT");
  assert.equal(new Set(plan.map(item=>item.key)).size,55);
  assert.deepEqual([...new Set(plan.map(item=>item.timeframe))],["30m","1H","4H","8H","D"]);
- assert.deepEqual(plan.slice(0,4).map(item=>item.interval),["30m","1h","4h","8h","1d"]);
+ assert.deepEqual(plan.slice(0,5).map(item=>item.interval),["30m","1h","4h","8h","1d"]);
  assert.ok(plan.some(item=>item.timeframe==="1H"));
  assert.ok(!plan.some(item=>item.timeframe==="2H"||item.interval==="2h"||item.timeframe==="15m"));
 });
