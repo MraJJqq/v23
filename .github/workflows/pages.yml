@@ -1,4 +1,4 @@
-name: Deploy V23 to GitHub Pages
+name: Deploy V23 isolated build to GitHub Pages
 on:
   push:
     branches: [main]
