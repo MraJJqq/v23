@@ -23,14 +23,13 @@ function normalize(raw){
  if(!Number.isSafeInteger(row.t)||row.t<=0||![row.o,row.h,row.l,row.c,row.v,row.q].every(Number.isFinite)||row.o<=0||row.h<Math.max(row.o,row.c,row.l)||row.l>Math.min(row.o,row.c,row.h))return null;
  return row;
 }
-export function aggregateGateTwoHourCandles(input,now=Date.now()){
- const source=merge((input||[]).map(normalize).filter(Boolean)),groups=new Map();
+export function aggregateGateTwoHourCandles(input){
+ const source=merge((Array.isArray(input)?input:[]).map(normalize).filter(Boolean)),groups=new Map();
  for(const row of source){const start=Math.floor(row.t/7200)*7200;let group=groups.get(start);if(!group){group={first:null,second:null};groups.set(start,group);}if(row.t===start)group.first=row;else if(row.t===start+3600)group.second=row;}
- const nowSeconds=Number(now)/1000,out=[];
+ const out=[];
  for(const [start,group] of [...groups].sort((a,b)=>a[0]-b[0])){
   const first=group.first,second=group.second;
   if(first&&second)out.push({t:start,o:first.o,h:Math.max(first.h,second.h),l:Math.min(first.l,second.l),c:second.c,v:first.v+second.v,q:first.q+second.q});
-  else if(first&&nowSeconds>=start&&nowSeconds<start+3600)out.push({...first,t:start});
  }
  return out;
 }
