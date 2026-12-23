@@ -18,14 +18,14 @@ test("V14 timeframe switching has no fade animation or 1.5-second delay",async()
  assert.doesNotMatch(branch,/is-symbol-transitioning|1500|setTimeout/);
  assert.match(runtime,/app\.classList\.add\("is-symbol-transitioning"\)/);
 });
-test("five periods are selectable and 2H is derived rather than subscribed natively",async()=>{
+test("six periods are selectable; 2H is derived and D is native",async()=>{
  const runtime=await read("modules/v14-runtime.js"),wheel=await read("modules/timeframe-switch/index.html"),logo=await read("modules/logo/logo.js");
  assert.match(runtime,/TIMEFRAMES=\["30m","1H","2H","4H","8H"\]/);
  assert.match(wheel,/RAW=\['30m','1H','2H','4H','8H'\]/);
- assert.match(logo,/"2H":7200000/);
+ assert.match(logo,/"2H":7200000/);assert.match(logo,/"D":86400000/);
  assert.doesNotMatch(runtime,/TIMEFRAMES=\[[^\]]*15m/);
  assert.doesNotMatch(wheel,/RAW=\[[^\]]*15m/);
- assert.doesNotMatch(wheel,/RAW=\[[^\]]*'D'/);
+ assert.match(wheel,/RAW=\[[^\]]*'D'/);
 });
 test("rolling cards preserve V14 paused-by-default behavior and all eleven instruments",async()=>{
  const cards=await read("cards/rolling-cards.js"),catalog=await read("modules/shared/instrument-catalog.js");
