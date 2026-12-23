@@ -1,6 +1,6 @@
-# VEGAS V14 · Gate
+# VEGAS V23 · Gate
 
-V14 is a standalone Gate-based application. Its presentation and interaction modules retain proven implementations; the market adapter and native candle periods are Gate-specific.
+V23 is a standalone Gate-based application. Its presentation and interaction modules retain proven implementations; the market adapter and native candle periods are Gate-specific.
 
 - Instruments: BTC, HYPE, XAU, CL, SKHYNIX, MU, OPENAI, MSFT, GOOGL, SPCX, NVDA.
 - Native periods: 15m, 30m, 1H, 4H, 8H.

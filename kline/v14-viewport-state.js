@@ -1,5 +1,5 @@
-export const VIEWPORT_STORAGE_KEY="vegas-v23-kline-viewport-v1";
-const LEGACY_STORAGE_KEY="vegas-v6-kline-viewport-v2",MIN_BAR_WIDTH=2,MAX_BAR_WIDTH=40;
+export const VIEWPORT_STORAGE_KEY="vegas-v14-kline-viewport-v1";
+const LEGACY_STORAGE_KEY="vegas-v23-legacy-kline-viewport-v2",MIN_BAR_WIDTH=2,MAX_BAR_WIDTH=40;
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 export function normalizeViewportState(value){if(!value||typeof value!=="object")return null;const barW=Number(value.barW),anchorTime=Number(value.anchorTime),anchorOffset=Number(value.anchorOffset??0);if(!Number.isFinite(barW)||!Number.isFinite(anchorTime)||anchorTime<=0||!Number.isFinite(anchorOffset))return null;return Object.freeze({version:2,barW:clamp(barW,MIN_BAR_WIDTH,MAX_BAR_WIDTH),anchorTime,anchorOffset:clamp(anchorOffset,0,10000),anchorAtLatest:value.anchorAtLatest===true})}
 export function captureViewportState(candles,right,barW){if(!Array.isArray(candles)||!candles.length||!Number.isFinite(right)||!Number.isFinite(barW))return null;const index=clamp(Math.floor(right),0,candles.length-1),candle=candles[index];if(!Number.isFinite(candle?.t)||candle.t<=0)return null;return Object.freeze({version:2,barW:clamp(barW,MIN_BAR_WIDTH,MAX_BAR_WIDTH),anchorTime:candle.t,anchorOffset:clamp(right-index,0,10000),anchorAtLatest:index===candles.length-1&&right>=candles.length-1})}

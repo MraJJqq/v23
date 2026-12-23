@@ -33,7 +33,7 @@ test("rolling cards preserve V14 paused-by-default behavior and all eleven instr
 });
 test("V14 entry point loads the Gate runtime and V14 presentation modules",async()=>{
  const html=await read("index.html");
- assert.match(html,/<title>VEGAS V14/);
+ assert.match(html,/<title>VEGAS V23/);
  assert.match(html,/modules\/v14-runtime\.js/);
  assert.match(html,/cards\/rolling-cards\.css/);
  assert.match(html,/full-screen-dynamic\.css/);
@@ -44,14 +44,14 @@ test("Gate controller keeps cache-first K-line rendering and background EMA prep
  assert.match(source,/void prepareEmaDisplay\(/);
  assert.match(source,/void repairSeries\(instrument,tf\)/);
  assert.match(source,/function repairUniverse\(/);
- assert.match(source,/vegas-v14-gate-cache/);
+ assert.match(source,/vegas-v23-gate-cache/);
  assert.doesNotMatch(source,/bitget|Bitget/);
 });
 
 test("V14 Gate controller restores cross-tab request coordination and history proof checks",async()=>{
  const controller=await read("kline/gate-kline-controller.js"),scheduler=await read("kline/gate-request-scheduler.js"),locks=await read("kline/cross-tab-locks.js"),proof=await read("kline/history-boundary-proof.js");
  assert.match(controller,/requestGateJSON/);assert.match(controller,/withKlineSeriesLock\(key/);assert.match(controller,/probeHistoryBoundary/);assert.match(controller,/isValidHistoryBoundaryProof/);
- assert.match(scheduler,/DEFAULT_CONCURRENCY = 3/);assert.match(scheduler,/withCrossTabRequestCache/);assert.match(locks,/vegas-v14-coordination-locks/);
+ assert.match(scheduler,/DEFAULT_CONCURRENCY = 3/);assert.match(scheduler,/withCrossTabRequestCache/);assert.match(locks,/vegas-v23-coordination-locks/);
  assert.match(proof,/"15m":900/);assert.match(proof,/"30m":1800/);
 });
 test("V14 reconnect and page resume only resync the selected latest series",async()=>{
@@ -63,7 +63,7 @@ test("V14 reconnect and page resume only resync the selected latest series",asyn
 test("V14 uses persistent backfill tasks and a lifecycle maintenance coordinator",async()=>{
  const runtime=await read("modules/v14-runtime.js"),backfill=await read("kline/v14-backfill-system.js"),maintenance=await read("kline/v14-maintenance-coordinator.js");
  assert.match(runtime,/createV14BackfillSystem/);assert.match(runtime,/createV14MaintenanceCoordinator/);assert.match(runtime,/maintenance\.start\(\)/);assert.match(runtime,/maintenance\?\.suspend\(\)/);assert.match(runtime,/maintenance\?\.destroy\(\)/);
- assert.match(backfill,/vegas-v14-backfill-tasks/);assert.match(backfill,/status:"completed"/);assert.match(backfill,/nextRetryAt/);assert.match(backfill,/recoverInterruptedLifecycle/);assert.match(backfill,/LIFECYCLE_KEY/);assert.match(backfill,/controller\.repairSeries\(instrument,task\.timeframe,\{managed:true\}\)/);
+ assert.match(backfill,/vegas-v23-backfill-tasks/);assert.match(backfill,/status:"completed"/);assert.match(backfill,/nextRetryAt/);assert.match(backfill,/recoverInterruptedLifecycle/);assert.match(backfill,/LIFECYCLE_KEY/);assert.match(backfill,/controller\.repairSeries\(instrument,task\.timeframe,\{managed:true\}\)/);
  assert.match(maintenance,/backfill\.resume\(\)/);assert.match(maintenance,/backfill\.suspend\(\)/);
 });
 
