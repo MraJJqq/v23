@@ -307,6 +307,7 @@ export function createGateKlineController({view,instruments,isHidden=()=>false,o
    }
    await writeRows(key,rows,"rest-repair",requestStartedAt);
    rows=await readSeries(key);lastBySeries.set(key,rows.at(-1)?.t??0);
+   if(tf==="1H"){const derivedRows=rows.slice(-8);derivedOneHourCache.set(contractOf(instrument),derivedRows);const derived=aggregateGateTwoHourCandles(derivedRows,Date.now()+serverOffset);if(derived.length)void ingestRealtime(contractOf(instrument),"2H",derived,{derivedFrom:"1H",pushTime:Date.now()+serverOffset}).catch(error=>emit("two-hour-aggregation-failed",{symbol:instrument.symbol,timeframe:"2H",error:String(error)}));}
    const result=integrity(rows,tf,Date.now()+serverOffset);
    const complete=result.ok&&historyBoundaryReached&&isValidHistoryBoundaryProof(historyBoundaryProof,{key,timeframe:tf,oldestTimestamp:rows[0]?.t??null,status:historyBoundaryStatus});
    const closed=closedRows(rows,tf,Date.now()+serverOffset);
