@@ -65,3 +65,26 @@ test("drops out-of-order Gate candle pushes per contract and timeframe",()=>{
  assert.deepEqual(updates.map(item=>item.pushTime),[100000,100000,101000]);
  manager.destroy();
 });
+
+
+test("traces the native D subscription ACK and incoming 1d candle push",()=>{
+ FakeWebSocket.instances.length=0;let next=1;const jobs=[],events=[],updates=[];
+ const manager=createGateWebSocketSubscriptions({
+  instruments:[{symbol:"BTC",gateContract:"BTC_USDT"}],
+  onState:state=>events.push(state),
+  onCandle:(contract,timeframe,rows,meta)=>updates.push({contract,timeframe,row:rows[0],meta}),
+  WebSocketImpl:FakeWebSocket,
+  setTimeoutImpl:fn=>{jobs.push(fn);return next++},clearTimeoutImpl:()=>{},
+  setIntervalImpl:()=>next++,clearIntervalImpl:()=>{}
+ });
+ manager.start();const ws=FakeWebSocket.instances[0];ws.open();
+ while(ws.sent.filter(message=>message.channel==="futures.candlesticks").length<6)jobs.shift()?.();
+ const daily=ws.sent.find(message=>message.channel==="futures.candlesticks"&&message.payload?.[0]==="1d");
+ assert.ok(daily,"native 1d subscription is sent");
+ ws.message({id:daily.id,channel:"futures.candlesticks",event:"subscribe",error:null,result:{status:"success"}});
+ ws.message({channel:"futures.candlesticks",event:"update",time:2000000000,result:[{n:"1d_BTC_USDT",t:"1999900800",o:"100",h:"110",l:"95",c:"105",v:"12"}]});
+ assert.ok(events.some(event=>event.status==="daily-subscription-acknowledged"&&event.contract==="BTC_USDT"));
+ assert.ok(events.some(event=>event.status==="daily-push-received"&&event.interval==="1d"&&event.candleTime===1999900800));
+ assert.equal(updates.length,1);assert.equal(updates[0].timeframe,"D");assert.equal(updates[0].meta.pushTime,2000000000000);
+ manager.destroy();
+});
