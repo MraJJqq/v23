@@ -158,7 +158,7 @@ export function createGateWebSocketSubscriptions({
      onState({status:"websocket-subscribe-failed",channel:message.channel,contract:sub?.contract||"",timeframe:sub?.timeframe||"",error:message.error||message.result||message});
      try{ws.close()}catch(_){}return;
     }
-    if(sub){pendingAcks.delete(id);acknowledged++}
+    if(sub){pendingAcks.delete(id);acknowledged++;if(sub.timeframe==="D")onState({status:"daily-subscription-acknowledged",contract:sub.contract,interval:sub.interval,subscriptionId:id,acknowledged,total:plan.length})}
     if(acknowledged===plan.length&&pendingAcks.size===0){
      if(ackTimer){clearTimeoutImpl(ackTimer);ackTimer=0}
      onState({status:"websocket-subscriptions-ready",subscriptions:plan.length,tickerSubscriptions:tickerContracts.length,tickerAcknowledged});
@@ -197,8 +197,9 @@ export function createGateWebSocketSubscriptions({
     if(!sub)continue;
     const series=sub.contract+"|"+sub.timeframe,previous=lastPush.get(series)||0;
     // Ignore older exchange pushes while allowing equal-time updates.
-    if(pushTime<previous)continue;
+    if(pushTime<previous){if(sub.timeframe==="D")onState({status:"daily-push-out-of-order",contract:sub.contract,candleTime:Number(row.t)||null,pushTime,previousPushTime:previous});continue;}
     lastPush.set(series,pushTime);
+    if(sub.timeframe==="D")onState({status:"daily-push-received",contract:sub.contract,interval:sub.interval,candleTime:Number(row.t)||null,pushTime,close:row.c??null,exchangeChannel:message.channel});
     onCandle(sub.contract,sub.timeframe,[row],{pushTime});
    }
   };
