@@ -380,11 +380,18 @@ export function createGateKlineController({view,instruments,isHidden=()=>false,o
  async function ingestRealtimeNow(contract,tf,incoming,streamMeta={}){
   if(destroyed||!LABELS.includes(tf)||!Array.isArray(incoming)||!incoming.length)return;
   const instrument=instruments.find(item=>contractOf(item)===contract);if(!instrument)return;
-  const key=seriesKey(contract,tf);let rows=merge(tf,incoming.map(normalize).filter(Boolean));if(!rows.length)return;
+  const key=seriesKey(contract,tf);
+  if(tf==="D")emit("daily-controller-entered",{symbol:instrument.symbol,contract,timeframe:tf,incomingCount:incoming.length,pushTime:Number(streamMeta.pushTime)||null,receivedAt:Date.now()});
+  const normalizedIncoming=incoming.map(normalize),validIncoming=normalizedIncoming.filter(Boolean);
+  if(tf==="D"&&validIncoming.length!==incoming.length)emit("daily-invalid-payload",{symbol:instrument.symbol,contract,timeframe:tf,incomingCount:incoming.length,validCount:validIncoming.length,invalidCount:incoming.length-validIncoming.length});
+  let rows=merge(tf,validIncoming);
+  if(!rows.length){if(tf==="D")emit("daily-no-valid-rows",{symbol:instrument.symbol,contract,timeframe:tf});return;}
   diagnostics.wsCandles+=rows.length;
   let last=lastBySeries.get(key);
   if(last===undefined){const cached=await readSeries(key);last=cached.at(-1)?.t??0;lastBySeries.set(key,last);}
-  rows=rows.filter(row=>!last||row.t>=last);if(!rows.length)return;let gap=false;for(const row of rows){if(last&&row.t>last+TF[tf])gap=true;if(row.t>last)last=row.t;}
+  const beforeLastFilter=rows.length;rows=rows.filter(row=>!last||row.t>=last);
+  if(!rows.length){if(tf==="D")emit("daily-filtered-by-last",{symbol:instrument.symbol,contract,timeframe:tf,lastKnownTimestamp:last||null,incomingLatestTimestamp:beforeLastFilter?Math.max(...validIncoming.map(row=>row.t)):null});return;}
+  let gap=false;for(const row of rows){if(last&&row.t>last+TF[tf])gap=true;if(row.t>last)last=row.t;}
   if(tf==="1H"){
    let sourceRows=derivedOneHourCache.get(contract);
    if(!sourceRows)sourceRows=await readSeries(seriesKey(contract,"1H"));
@@ -405,6 +412,7 @@ export function createGateKlineController({view,instruments,isHidden=()=>false,o
     if(candleRolled)emaBuildVersion.set(key,(emaBuildVersion.get(key)||0)+1);
     // Paint the exchange update before local persistence or background repair.
     view.setCandles(merged,{lastCandleEnd:merged.length?align(merged.at(-1).t*1000,tf)/1000+TF[tf]:null,captureCurrentViewport:true});
+    if(tf==="D")emit("daily-view-updated",{symbol:instrument.symbol,contract,timeframe:tf,candleTime:merged.at(-1)?.t??null,candleClose:merged.at(-1)?.c??null,candleCount:merged.length,viewUpdatedAt:Date.now()});
     if(candleRolled){
      const now=Date.now()+serverOffset,computed=previousEma?incrementalEmaArrays(previousRows,merged,tf,now,previousEma):emaArrays(merged,tf,now);
      setHotEma(key,merged,computed.values,tf,now);
@@ -414,6 +422,8 @@ export function createGateKlineController({view,instruments,isHidden=()=>false,o
      view.setVegasEmaCandles(merged,null,true);
     }
    }
+  }else if(tf==="D"){
+   emit("daily-not-active-series",{symbol:instrument.symbol,contract,timeframe:tf,activeSymbol:current.symbol,activeContract:current.contract,activeTimeframe:current.timeframe});
   }
   // Persist asynchronously so IndexedDB latency cannot hold up the live chart or
   // serialize subsequent WebSocket messages behind a storage transaction.
