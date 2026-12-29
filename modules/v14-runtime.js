@@ -99,6 +99,7 @@ function startMarketSubscriptions(){
  subscriptionManager=createGateWebSocketSubscriptions({
   instruments:GATE_INSTRUMENTS,
   onCandle:(contract,tf,rows,meta)=>{
+   if(tf==="D"){const selected=controllerState();if(selected.contract===contract&&selected.timeframe==="D")console.info("[V23 D trace]",{status:"daily-runtime-received",contract,timeframe:tf,rowCount:rows.length,candleTime:Number(rows[0]?.t)||null,pushTime:Number(meta?.pushTime)||null,controllerReady});}
    if(!controllerReady){if(pendingRealtime.length>=500){const dropped=pendingRealtime.shift();if(dropped){const item=INSTRUMENTS.find(value=>GATE_CONTRACTS[value.symbol]===dropped[0]);if(item)pendingRecoveryRepairs.set(item.symbol+"|"+dropped[1],"startup-realtime-overflow");}}pendingRealtime.push([contract,tf,rows,meta]);return}
    void controller.ingestRealtime(contract,tf,rows,meta).catch(error=>console.warn("[V23 Gate realtime write]",error));
   },
@@ -107,6 +108,7 @@ function startMarketSubscriptions(){
   onResync:()=>{if(controllerReady)void controller.resyncLatest().catch(error=>{console.warn("[V23 Gate resync]",error);const state=controllerState();recoverSeries(state.symbol,state.timeframe,"websocket-reconnect-resync");});},
   isHidden:hidden,
   onState:state=>{
+   if(state.status?.startsWith("daily-")||state.status==="websocket-subscriptions-ready")console.info("[V23 D trace]",state);
    if(["websocket-subscribe-failed","websocket-subscribe-ack-timeout","websocket-heartbeat-timeout","websocket-reconnect-scheduled","websocket-ticker-stale"].includes(state.status))console.warn("[V23 Gate WS]",state);
   }
  });
